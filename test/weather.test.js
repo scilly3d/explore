@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HIGH, LOW, Weather, clock, light, minutes } from '../src/explore/weather.js';
-import { raceDay } from '../src/sea/when.js';
-import { CONDITIONS } from '../src/sea/conditions.js';
+import { raceDay } from '@scilly3d/world/src/sea/when.js';
+import { CONDITIONS } from '@scilly3d/world/src/sea/conditions.js';
 
 const find = (id) => raceDay(CONDITIONS[id], { year: 2026, water: false }), tick = () => new Promise((r) => setTimeout(r, 0));
 // A sea that takes its time, and says what was asked of it.

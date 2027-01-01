@@ -1,10 +1,11 @@
-// The explorer: flying round the islands, with the weather, scenes and histories, and no rowing. The islands and the sea come from ../app/world.js,
-// as they do for the rowing (../main.js). docs/debug-tools.md, "Just flying round".
-import { TODAY, createWorld, takeShip } from '../app/world.js';
-import { keepAddress, readSwitches } from '../app/address.js';
-import { seaId, seaOf, weathers } from '../sea/choice.js';
-import { conditionsFor, raceDay } from '../sea/when.js';
-import { where } from '../debug/fly.js';
+// The explorer: flying round the islands, with the weather, scenes and histories, and no rowing. The islands and the sea come from the world repository.
+import '@scilly3d/world/src/app/carry.js'; // first, before anything reads what is saved
+import { TODAY, createWorld, takeShip } from '@scilly3d/world/src/app/world.js';
+import { keepAddress, readSwitches } from '@scilly3d/world/src/app/address.js';
+import { seaId, seaOf, weathers } from '@scilly3d/world/src/sea/choice.js';
+import { conditionsFor, raceDay } from '@scilly3d/world/src/sea/when.js';
+import { where } from '@scilly3d/world/src/debug/fly.js';
+import { loadHistories } from './history.js';
 import { Around } from './index.js';
 
 const q = readSwitches(location), has = (...k) => k.some((n) => q.has(n));
@@ -13,6 +14,7 @@ const status = (t) => { $('#load-status').textContent = t; };
 const NONE = { race: { boats: [], course: null, state: 'ready', time: 0 }, following: [], launches: [] }; // nothing races here
 
 async function start() {
+  const histories = loadHistories(); // asked for at once, needed once the islands stand
   // As the start screen of the rowing has it: the weather and the tide as they are on Scilly, unless the address says otherwise. ?go is for tools, which want the same every time.
   const sky = { id: q.get('sea') ?? (q.has('go') ? 'light' : 'live') }, tide = q.get('tide') ?? (q.has('go') && has('shot', 'date', 'time') ? 'day' : 'now'), ship = takeShip(q) ?? 'today';
   const world = await createWorld(q, { status, conditions: async ({ live }) => {
@@ -30,8 +32,8 @@ async function start() {
   }).catch((e) => console.error('the ships:', e)); };
   await moving;
 
-  const around = new Around({ fly, weathers,
-    home: () => location.assign('./'),
+  const around = new Around({ told: await histories, fly, weathers,
+    home: () => location.assign('../row/'),
     harbour: { year: ctx.raceYear, lifeboats: ctx.lifeboats, ship, change: (p, what) => { ctx.raceYear = p.year; ctx.lifeboats = p.lifeboats; if (what === 'ship') { which = p.ship; if (berthed) send(); } } },
     world: { sea, fly, aircraft: world.aircraft, heightAt: (x, z) => world.geography.heightAt(x, z),
       ships: (on) => { if (on !== berthed) { berthed = on; send(); } },

@@ -1,0 +1,19 @@
+{
+  "name": "@scilly3d/explore",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Explore Scilly: fly round the Isles of Scilly in the browser.",
+  "license": "MIT",
+  "scripts": {
+    "setup": "node tools/setup.mjs",
+    "postinstall": "node tools/setup.mjs",
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}
