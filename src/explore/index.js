@@ -35,7 +35,7 @@ body.around #fly { white-space: nowrap; bottom: max(14px, env(safe-area-inset-bo
 #around:has(#a-menu:not([hidden])) #a-stick { left: calc(max(12px, env(safe-area-inset-left)) + 286px); } /* the menu can reach the bottom of the screen */
 #around:has(#a-menu:not([hidden])) #a-player { left: calc(50% + 150px); width: min(460px, calc(100vw - 580px)); }
 @media (max-width: 760px) { #around:has(#a-menu:not([hidden])) #a-stick { display: none; } #around:has(#a-menu:not([hidden])) #a-player { display: none; } #a-player { width: calc(100vw - 24px); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 184px); } #a-said { top: calc(max(12px, env(safe-area-inset-top)) + 54px); } #a-said b { font-size: 27px; } body.around #btn-photo { top: 34%; } }
-@media (max-height: 460px) { #a-said b { font-size: 24px; } #a-said span { font-size: 13px; } #a-stick { bottom: 14px; } #a-lift { bottom: 14px; } #a-player { bottom: 54px; } #around:has(#a-menu:not([hidden])) #a-player { display: none; } body:has(#around:not([hidden]) #a-menu:not([hidden])) #fly { display: none; } }
+@media (max-height: 460px) { #a-said b { font-size: 24px; } #a-said span { font-size: 13px; } #a-stick { bottom: 14px; } #a-lift { bottom: 14px; } #a-player { bottom: 54px; width: min(460px, calc(100vw - 340px)); } #around:has(#a-menu:not([hidden])) #a-player { display: none; } body:has(#around:not([hidden]) #a-menu:not([hidden])) #fly { display: none; } }
 @media (pointer: coarse) { #a-keys { display: none; } }
 </style><div id="around" hidden>
 <button id="a-open" class="small" aria-expanded="false">Menu</button>
