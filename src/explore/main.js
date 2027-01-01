@@ -53,9 +53,10 @@ async function start() {
     },
   });
   around.begin({ sky, place: q.has('fly') ? q.get('fly').split(',').map(Number) : null, scene: q.get('scene'), at: q.get('at'), height: q.has('height') ? +q.get('height') : null, time: q.get('time'), pace: +q.get('pace'), panel: q.get('panel') !== '0', story: q.get('story'), kept: q.has('kept') });
-  $('#loading').hidden = true;
+  await world.prepare?.(); // ready for the graphics card first
   if (!has('shot', 'bench')) keepAddress(q, () => { const { around: here, ...s } = Object.fromEntries(address()); return { ...s, pace: Math.round(fly.speed), ...(sea.near?.on && { near: q.get('near') || 1 }) }; });
   world.run({ afloat: () => NONE, after: (dt) => { around.update(dt); fly.update(dt, world.ground); around.moved(); } }, { around });
+  $('#loading').hidden = true; // once the first picture is drawn
 }
 
 start().catch((e) => {
