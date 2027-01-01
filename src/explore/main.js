@@ -5,7 +5,7 @@ import { seaId, seaOf, weathers } from '@scilly3d/world/src/sea/choice.js';
 import { conditionsFor, raceDay } from '@scilly3d/world/src/sea/when.js';
 import { where } from '@scilly3d/world/src/debug/fly.js';
 import { loadHistories } from './history.js';
-import { Around } from './index.js';
+import { Around, START } from './index.js';
 
 const q = readSwitches(location), has = (...k) => k.some((n) => q.has(n));
 const $ = (s) => document.querySelector(s);
@@ -34,24 +34,27 @@ async function start() {
   const around = new Around({ told: await histories, fly, weathers,
     home: () => location.assign('../row/'),
     harbour: { year: ctx.raceYear, lifeboats: ctx.lifeboats, ship, change: (p, what) => { ctx.raceYear = p.year; ctx.lifeboats = p.lifeboats; if (what === 'ship') { which = p.ship; if (berthed) send(); } } },
-    world: { sea, fly, aircraft: world.aircraft, heightAt: (x, z) => world.geography.heightAt(x, z),
+    world: { sea, fly, aircraft: world.aircraft, heightAt: (x, z) => world.geography.heightAt(x, z), heights: world.geography.heights, ground: world.ground,
       ships: (on) => { if (on !== berthed) { berthed = on; send(); } },
       find: (id) => raceDay(seaOf(id), { year: TODAY, water: false }),
     },
   });
   // The switches that bring this view back.
   const standing = () => new URLSearchParams({ sea: seaId(sea.conditions), ...around.stand(), fly: where(camera).join() });
+  // The same for the address, which a reload sends off: not where the reader really is, so a view from there is left out and the one before it stays (me.js).
+  let open = START.join();
+  const address = () => { const s = standing(); if (!around.me.gives(camera.position)) open = s.get('fly'); s.set('fly', open); return s; };
   world.tools({ standing,
     about: () => ({ scene: `Flying around${around.scene ? `, ${around.scene.name.toLowerCase()}` : ''}, ${sea.conditions.name}, tide ${sea.conditions.tide.level.toFixed(1)} m`, gigs: [] }),
     go: (place) => { fly.begin(place); return false; },
     reload: () => {
-      const back = new URLSearchParams(q); for (const k of ['scene', 'at', 'story']) back.delete(k); standing().forEach((v, k) => back.set(k, v)); back.set('go', '');
+      const back = new URLSearchParams(q); for (const k of ['scene', 'at', 'story']) back.delete(k); address().forEach((v, k) => back.set(k, v)); back.set('go', '');
       return { words: 'The game has been updated since you opened it. Load the new one to take photos.', button: 'Load it and come back here', to: `${location.pathname}?${back}` };
     },
   });
   around.begin({ sky, place: q.has('fly') ? q.get('fly').split(',').map(Number) : null, scene: q.get('scene'), at: q.get('at'), height: q.has('height') ? +q.get('height') : null, time: q.get('time'), pace: +q.get('pace'), panel: q.get('panel') !== '0', story: q.get('story'), kept: q.has('kept') });
   $('#loading').hidden = true;
-  if (!has('shot', 'bench')) keepAddress(q, () => { const { around: here, ...s } = Object.fromEntries(standing()); return { ...s, pace: Math.round(fly.speed), ...(sea.near?.on && { near: q.get('near') || 1 }) }; });
+  if (!has('shot', 'bench')) keepAddress(q, () => { const { around: here, ...s } = Object.fromEntries(address()); return { ...s, pace: Math.round(fly.speed), ...(sea.near?.on && { near: q.get('near') || 1 }) }; });
   world.run({ afloat: () => NONE, after: (dt) => { around.update(dt); fly.update(dt, world.ground); around.moved(); } }, { around });
 }
 
