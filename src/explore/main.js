@@ -1,5 +1,4 @@
 // The explorer: flying round the islands, with the weather, scenes and histories, and no rowing. The islands and the sea come from the world repository.
-import '@scilly3d/world/src/app/carry.js'; // first, before anything reads what is saved
 import { TODAY, createWorld, takeShip } from '@scilly3d/world/src/app/world.js';
 import { keepAddress, readSwitches } from '@scilly3d/world/src/app/address.js';
 import { seaId, seaOf, weathers } from '@scilly3d/world/src/sea/choice.js';
