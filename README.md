@@ -46,7 +46,7 @@ After `npm install SOMETHING`, run `npm run setup`, as npm takes the links to th
 | [world](https://github.com/scilly3d/world) | the islands, sea, sky and boats |
 | `parts.json` | the version of world it is built from |
 
-Every pull request is tested. A merge to main is published. New versions of world are looked for every quarter of an hour, tested, noted in `parts.json` and published; one that fails opens an issue here instead.
+Every pull request is tested. A merge to main is published. World starts a run when it has a new version: the newest world is tested, noted in `parts.json` and published; one that fails opens an issue here instead.
 
 ## Licence
 
