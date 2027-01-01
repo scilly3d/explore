@@ -59,6 +59,7 @@ async function start() {
 }
 
 start().catch((e) => {
+  if (globalThis.__kept) { globalThis.__kept.failed(e); return; } // says so, with a button to try again
   console.error(e);
   status(`Could not start: ${e.message}`);
   window.__error = e.message;
