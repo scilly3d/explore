@@ -1,10 +1,10 @@
-// The histories of places (src/history), to read while flying round (Andy, 2026-12-31): a list for the menu, a sign over each place and a page that tells of it.
-// It belongs with the explorer mode and has nothing to do with the rowing. docs/histories.md.
+// The histories of places (the data repository's histories/), to read while flying round (Andy, 2026-12-31): a list for the menu, a sign over each place and a page that tells of it.
+// It belongs with the explorer mode and has nothing to do with the rowing. How they are written: histories/README.md there.
 import { Vector3 } from 'three';
-import { CHAPTERS, PLACES, SOURCES } from '../history/index.js';
+import { DATA } from '@scilly3d/world/src/app/data.js';
 import { pageHtml } from './history-page.js';
 
-const ALL = [...CHAPTERS, ...PLACES], under = (q) => (q.island && !q.name.startsWith(q.island) ? `${q.island}. ${q.about}` : q.about);
+const under = (q) => (q.island && !q.name.startsWith(q.island) ? `${q.island}. ${q.about}` : q.about);
 const FAR = 500; // m: from how far off a sign can be seen
 
 const HTML = `<style>
@@ -35,11 +35,15 @@ body:has(#around:not([hidden]) #h-page:not([hidden])) #btn-photo { right: 456px;
 </style><div id="h-signs"></div>
 <section id="h-page" aria-labelledby="h-name" hidden><div id="h-top"><div><h2 id="h-name"></h2><p id="h-about"></p></div><button id="h-shut" class="small">Close</button></div><div id="h-text" tabindex="0"></div></section>`;
 
+// { sources, chapters, places } from the data repository. Without them the rest goes on, with none to read.
+export const loadHistories = () => fetch(`${DATA}histories.json`).then((r) => { if (!r.ok) throw new Error(`histories.json: ${r.status}`); return r.json(); })
+  .catch((e) => { console.warn('no histories:', e.message); return { sources: {}, chapters: [], places: [] }; });
+
 export class Histories {
   // root: the element the signs and the page go into. menu: where the list of places goes. camera: three's. heightAt(x, z): the land there.
   // go([x, y, z, yaw, pitch]): puts the eye there. opened(): called when a page opens, for whatever is in its way.
-  constructor({ root, menu, camera, heightAt, go, opened }) {
-    Object.assign(this, { camera, heightAt, go, opened, place: null, p: new Vector3() });
+  constructor({ told, root, menu, camera, heightAt, go, opened }) {
+    Object.assign(this, { camera, heightAt, go, opened, sources: told.sources, all: [...told.chapters, ...told.places], place: null, p: new Vector3() });
     root.insertAdjacentHTML('afterbegin', HTML);
     const ui = this.ui = Object.fromEntries(['signs', 'page', 'name', 'about', 'text', 'shut'].map((k) => [k, document.getElementById(`h-${k}`)]));
     const button = (into, place, className, small) => {
@@ -47,12 +51,12 @@ export class Histories {
       if (small) b.append(Object.assign(document.createElement('small'), { textContent: small })); into.append(b); return b;
     };
     // Two lists, each folded away until it is wanted: there are too many to stand open above the rest of the menu.
-    this.lists = [['The story of the islands', CHAPTERS], ['Places', PLACES]].map(([title, list]) => {
+    this.lists = [['The story of the islands', told.chapters], ['Places', told.places]].map(([title, list]) => {
       const box = menu.appendChild(document.createElement('details')); box.append(Object.assign(document.createElement('summary'), { textContent: `${title} (${list.length})` }));
       for (const q of list) button(box, q, 'scene', under(q)).onclick = () => (this.place === q ? this.close() : this.open(q.id));
       return box;
     });
-    this.menu = menu; this.signs = PLACES.map((place) => { const b = button(ui.signs, place, ''); b.hidden = true; b.onclick = () => { if (place !== this.place) this.open(place.id, false); }; return { place, b, y: null, wide: 0 }; });
+    this.menu = menu; this.signs = told.places.map((place) => { const b = button(ui.signs, place, ''); b.hidden = true; b.onclick = () => { if (place !== this.place) this.open(place.id, false); }; return { place, b, y: null, wide: 0 }; });
     ui.shut.onclick = () => this.close();
     ui.text.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) this.open(b.dataset.go); });
     window.addEventListener('keydown', (e) => { if (e.code === 'Escape' && this.place) this.close(); });
@@ -60,9 +64,9 @@ export class Histories {
 
   // fly: whether the eye goes there too: never for a chapter, and not when its sign was pressed, as it is in view already.
   open(id, fly = true) {
-    const place = ALL.find((q) => q.id === id); if (!place) return; const { ui } = this;
+    const place = this.all.find((q) => q.id === id); if (!place) return; const { ui } = this;
     this.place = place; ui.name.textContent = place.name; ui.about.textContent = under(place);
-    ui.text.innerHTML = pageHtml(place, SOURCES, ALL); ui.page.hidden = false; ui.text.scrollTop = 0; this.mark(); this.opened();
+    ui.text.innerHTML = pageHtml(place, this.sources, this.all); ui.page.hidden = false; ui.text.scrollTop = 0; this.mark(); this.opened();
     this.lists[place.view ? 1 : 0].open = true;
     if (fly && place.view) { const [x, y, z, yaw, pitch] = place.view; const [right, down] = this.aside(); this.go([x, y, z, yaw - right, pitch - down]); }
   }

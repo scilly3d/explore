@@ -1,13 +1,13 @@
 // "I just want to fly around!" (Andy, 2026-12-29): only flying, with a menu of scenes, histories, weather and boats on the left,
 // and controls on the screen, so that it works on a phone as well as with a keyboard and mouse.
-import { FASTEST, SLOWEST } from '../debug/fly.js';
-import { credits } from '../app/credits.js';
+import { FASTEST, SLOWEST } from '@scilly3d/world/src/debug/fly.js';
+import { credits } from '@scilly3d/world/src/app/credits.js';
 import { Harbour } from './harbour.js';
 import { Histories } from './history.js';
 import { SCENES, tideWords } from './scenes.js';
 import { HIGH, LOW, Weather, clock } from './weather.js';
-import { dateOf, plantsOn } from '../scenery/season.js';
-import { inShort } from '../sea/index.js';
+import { dateOf, plantsOn } from '@scilly3d/world/src/scenery/season.js';
+import { inShort } from '@scilly3d/world/src/sea/index.js';
 
 export const START = [650, 260, -2050, 0.45, -0.3]; // x, y, z, yaw, pitch: where the flying begins
 const REACH = 46; // px the stick goes from its middle
@@ -61,8 +61,8 @@ const span = Math.log(FASTEST / SLOWEST), toSlide = (v) => Math.log(v / SLOWEST)
 
 export class Around {
   // fly: debug/fly.js. world: what the scenes work on. weathers: () => [{ id, name }], what the menu offers.
-  // harbour: what harbour.js needs. home(): to the rowing.
-  constructor({ fly, world, weathers, harbour, home }) {
+  // harbour: what harbour.js needs. home(): to the rowing. told: what loadHistories gives.
+  constructor({ told, fly, world, weathers, harbour, home }) {
     Object.assign(this, { fly, world, weathers, air: new Weather(world), on: false, scene: null, run: null, u: 0, playing: false, shown: false });
     document.body.insertAdjacentHTML('beforeend', HTML);
     const ui = this.ui = Object.fromEntries(['menu', 'open', 'shut', 'scenes', 'speed', 'home', 'weather', 'air', 'tide', 'level', 'time', 'clock', 'sun', 'day', 'date', 'plants', 'said', 'player', 'play', 'at', 'stick', 'up', 'down'].map((k) => [k, document.getElementById(`a-${k}`)])); ui.all = document.getElementById('around');
@@ -71,7 +71,7 @@ export class Around {
       b.append(Object.assign(document.createElement('small'), { textContent: s.about })); b.onclick = () => (this.scene === s ? this.close() : this.open(s)); ui.scenes.append(b);
     }
     ui.all.addEventListener('click', (e) => { if (e.detail && !e.target.matches('select, option')) document.activeElement?.blur(); }); // or the next key would work the button and not the flying
-    this.histories = new Histories({ root: ui.all, menu: document.getElementById('a-histories'), camera: fly.camera, heightAt: world.heightAt, go: (place) => fly.begin(place), opened: () => { if (innerWidth <= 900 || innerHeight <= 460) this.menu(false); } });
+    this.histories = new Histories({ told, root: ui.all, menu: document.getElementById('a-histories'), camera: fly.camera, heightAt: world.heightAt, go: (place) => fly.begin(place), opened: () => { if (innerWidth <= 900 || innerHeight <= 460) this.menu(false); } });
     ui.shut.onclick = () => this.menu(false); ui.open.onclick = () => this.menu(true); ui.home.onclick = home;
     this.harbour = new Harbour(document.getElementById('a-harbour'), harbour); credits(ui.menu.querySelector('.credits'));
     ui.speed.oninput = () => fly.pace(toSpeed(+ui.speed.value));

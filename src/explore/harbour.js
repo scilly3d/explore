@@ -1,6 +1,6 @@
 // The boats that lie about, on the menu: which Scillonian is on the run, which lifeboats are in the Pool, and whose year's launches are moored.
-import { SCILLONIANS } from '../boats/scillonians/index.js';
-import { inService } from '../boats/catalogue.js';
+import { SCILLONIANS } from '@scilly3d/world/src/boats/scillonians/index.js';
+import { inService } from '@scilly3d/world/src/boats/catalogue.js';
 
 const FIRST = 1963, THIS_YEAR = new Date().getFullYear(); // as on the race menu
 

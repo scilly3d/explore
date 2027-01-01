@@ -1,10 +1,10 @@
 // The weather, the tide and the time of day on the fly-around menu (Andy, 2026-12-29). Each can be changed alone and the others stay as they were.
 // The weather needs the sea worked out afresh, a few seconds, and the old one carries on meanwhile. The tide moves at once, as it is dragged, over the
 // waves there are, and the waves for the new height follow (../sea/tides.js). The time of day and of the year only move the sun, and the plants go by the year (../scenery/season.js).
-import { LOWEST } from '../sea/when.js';
-import { hourAt } from '../sea/tides.js';
-import { sunAt } from '../sea/sun.js';
-import { dateOf, dayOf } from '../scenery/season.js';
+import { LOWEST } from '@scilly3d/world/src/sea/when.js';
+import { hourAt } from '@scilly3d/world/src/sea/tides.js';
+import { sunAt } from '@scilly3d/world/src/sea/sun.js';
+import { dateOf, dayOf } from '@scilly3d/world/src/scenery/season.js';
 import { HIGHEST_EVER, LOWEST_EVER } from './scenes.js';
 
 export const LOW = LOWEST_EVER.level, HIGH = HIGHEST_EVER.level;
