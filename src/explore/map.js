@@ -45,6 +45,7 @@ export class Chart {
   constructor({ root, heights }) {
     root.insertAdjacentHTML('beforeend', HTML); this.heights = heights; this.all = false; this.was = ''; this.picture = null;
     this.box = document.getElementById('m-box'); this.button = document.getElementById('m-map'); this.canvas = this.button.firstElementChild;
+    const fits = () => { this.w = this.button.clientWidth; this.h = this.button.clientHeight; }; fits(); new ResizeObserver(fits).observe(this.button); // asked every frame, they had the browser lay the page out again each time
     this.button.onclick = () => this.open(!this.all); this.open(false);
     window.addEventListener('keydown', (e) => { if (e.code === 'Escape' && this.all) this.open(false); });
     document.fonts?.ready.then(() => { this.was = ''; }); // the names, once their lettering is here
@@ -55,7 +56,7 @@ export class Chart {
   // eye: { x, z, bearing }, what is in view from where. me: { x, z, bearing or null, within } or null: where the reader stands. The arrow is theirs when they are on Scilly, and the eye's when they are not.
   // middle: which of the two the small map goes along with.
   draw(eye, me, middle = eye) {
-    const { canvas, all } = this, w = this.button.clientWidth, h = this.button.clientHeight; if (!w) return; // put away
+    const { canvas, all, w, h } = this; if (!w) return; // put away
     const dpr = Math.min(3, window.devicePixelRatio || 1), k = all ? w / (AREA.x1 - AREA.x0) : w / WIDE, f = (p) => (p ? [p.x * k, p.z * k, p.bearing ?? -999, (p.within ?? 0) * k].map((v) => Math.round(v * 2)) : '');
     const now = [w, h, dpr, all, f(eye), f(me), f(middle)].join(); if (now === this.was) return; this.was = now;
     this.picture ??= paint(this.heights);
