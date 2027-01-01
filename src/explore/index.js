@@ -4,6 +4,7 @@ import { FASTEST, SLOWEST } from '@scilly3d/world/src/debug/fly.js';
 import { credits } from '@scilly3d/world/src/app/credits.js';
 import { Harbour } from './harbour.js';
 import { Histories } from './history.js';
+import { Me } from './me.js';
 import { SCENES, tideWords } from './scenes.js';
 import { HIGH, LOW, Weather, clock } from './weather.js';
 import { dateOf, plantsOn } from '@scilly3d/world/src/scenery/season.js';
@@ -72,6 +73,7 @@ export class Around {
     }
     ui.all.addEventListener('click', (e) => { if (e.detail && !e.target.matches('select, option')) document.activeElement?.blur(); }); // or the next key would work the button and not the flying
     this.histories = new Histories({ told, root: ui.all, menu: document.getElementById('a-histories'), camera: fly.camera, heightAt: world.heightAt, go: (place) => fly.begin(place), opened: () => { if (innerWidth <= 900 || innerHeight <= 460) this.menu(false); } });
+    this.me = new Me({ root: ui.all, fly, over: world.sea.over, heights: world.heights, ground: world.ground });
     ui.shut.onclick = () => this.menu(false); ui.open.onclick = () => this.menu(true); ui.home.onclick = home;
     this.harbour = new Harbour(document.getElementById('a-harbour'), harbour); credits(ui.menu.querySelector('.credits'));
     ui.speed.oninput = () => fly.pace(toSpeed(+ui.speed.value));
@@ -129,7 +131,7 @@ export class Around {
   }
 
   update(dt) {
-    if (!this.on) return; const { ui, air } = this, tell = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+    if (!this.on) return; this.me.update(dt); const { ui, air } = this, tell = (el, t) => { if (el.textContent !== t) el.textContent = t; };
     if (this.scene && !this.run && (this.scene.dry || !air.busy)) { if (!this.scene.dry) air.run = null; this.run = this.scene.open(this.world); } // it waits for weather that is still on its way
     const { run } = this; air.update(!!this.scene && !this.scene.dry);
     const level = this.scene && !this.scene.dry ? air.sea.conditions.tide.level : air.level, day = air.light;
@@ -150,7 +152,7 @@ export class Around {
   }
 
   // Every frame, once the eye has moved: the signs over places would trail behind it otherwise.
-  moved() { if (this.on) this.histories.update(); }
+  moved() { if (this.on) { this.histories.update(); this.me.moved(); } }
 
   // The switches that bring it back as it is.
   stand() { if (!this.on) return {}; const { date, time } = this.air.want(), kept = this.air.date ? { kept: 1 } : {};

@@ -9,6 +9,9 @@ It works on a phone, with a stick and buttons on the screen, and on a computer.
 Drag to look round. W A S D or the arrows move, Space goes up and X down, Shift is faster, and the wheel sets the speed. The menu has scenes, weather, tide, time and date, the boats in the harbour, and the histories.
 C makes a comment with a picture, and P a photo on a computer with a strong graphics card.
 
+The map in the corner has an arrow where you are flying, pointing the way you look. Press the map to see all of Scilly.
+On Scilly, **Where am I?** shows where you really are instead, with an arrow on the map and one among the islands, turned the way you face by the phone's compass. The browser asks first. Your place stays on the phone: it is not stored, not sent, and left out of the address.
+
 The address follows what you see, so a copied one brings someone else to the same view. Switches, after `?`, joined by `&`:
 
 | Switch | What |
@@ -38,6 +41,8 @@ After `npm install SOMETHING`, run `npm run setup`, as npm takes the links to th
 | `scenes.js` | the scenes: one entry each |
 | `weather.js`, `harbour.js` | the menus for the weather, tide, time and boats |
 | `history.js`, `history-page.js` | the signs over places and their pages. The histories themselves are in [data](https://github.com/scilly3d/data/tree/main/histories) |
+| `map.js`, `me.js` | the map in the corner, and the arrow that shows where you are |
+| `here.js` | the phone's place and compass in the islands' axes. It knows nothing of the page, so other features can use it |
 | [world](https://github.com/scilly3d/world) | the islands, sea, sky and boats |
 | `parts.json` | the version of world it is built from |
 
